@@ -54,9 +54,13 @@ function formatDateLong(date) {
 }
 
 function logoHtml() {
-  return fs.existsSync(LOGO_PATH)
-    ? `<img src="cid:${LOGO_CID}" alt="LissFit Studio" style="display:block;width:330px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;" />`
-    : `<strong style="font-size:24px;letter-spacing:.06em;color:#161616;">LISSFIT <span style="color:#c4a46b;">STUDIO</span></strong>`;
+  const baseUrl = String(process.env.APP_URL || '').trim().replace(/\/$/, '');
+  if (baseUrl) {
+    const logoUrl = `${baseUrl}/assets/lissfit-studio-logo.png`;
+    return `<img src="${escapeHtml(logoUrl)}" alt="LissFit Studio" style="display:block;width:330px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;" />`;
+  }
+
+  return `<strong style="font-size:24px;letter-spacing:.06em;color:#161616;">LISSFIT <span style="color:#c4a46b;">STUDIO</span></strong>`;
 }
 
 // Diseño intencionalmente simple, como el ejemplo entregado: texto claro y logo al final.
@@ -191,30 +195,66 @@ Si no solicitaste esto, puedes ignorar el correo.`;
 
 function createMailer(db) {
   const transport = buildTransport();
+  const resendApiKey = String(process.env.RESEND_API_KEY || '').trim();
+  const provider = resendApiKey ? 'resend' : (transport ? 'smtp' : 'demo');
   const from = process.env.MAIL_FROM || 'Liss Fit Studio <reservas@lissfit.cl>';
+
+  async function sendWithResend({ to, subject, text, html }) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject,
+        text,
+        html
+      })
+    });
+
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || body?.error) {
+      const detail = body?.message || body?.error?.message || `HTTP ${response.status}`;
+      throw new Error(`Resend no pudo enviar el correo: ${detail}`);
+    }
+
+    return { messageId: body?.id || null };
+  }
 
   async function send({ to, subject, text, html, attachments = [] }) {
     const insert = db.prepare('INSERT INTO email_outbox (recipient,subject,text_body,status) VALUES (?,?,?,?)');
-    const row = insert.run(to, subject, text, transport ? 'queued' : 'sent');
+    const row = insert.run(to, subject, text, provider === 'demo' ? 'sent' : 'queued');
     const outboxId = Number(row.lastInsertRowid);
 
-    if (!transport) {
+    if (provider === 'demo') {
       db.prepare("UPDATE email_outbox SET sent_at = CURRENT_TIMESTAMP WHERE id = ?").run(outboxId);
       return { delivered: false, outboxId, mode: 'demo-outbox' };
     }
 
     try {
-      const response = await transport.sendMail({ from, to, subject, text, html, attachments });
+      const response = provider === 'resend'
+        ? await sendWithResend({ to, subject, text, html })
+        : await transport.sendMail({ from, to, subject, text, html, attachments });
+
       db.prepare("UPDATE email_outbox SET status='sent', provider_message_id=?, sent_at=CURRENT_TIMESTAMP WHERE id=?")
         .run(response.messageId || null, outboxId);
-      return { delivered: true, outboxId, mode: 'smtp' };
+      return { delivered: true, outboxId, mode: provider };
     } catch (error) {
       db.prepare("UPDATE email_outbox SET status='error', error_message=? WHERE id=?").run(error.message, outboxId);
-      return { delivered: false, outboxId, mode: 'smtp-error', error: error.message };
+      return { delivered: false, outboxId, mode: `${provider}-error`, error: error.message };
     }
   }
 
-  return { send, smtpEnabled: Boolean(transport) };
+  return {
+    send,
+    emailEnabled: provider !== 'demo',
+    provider,
+    // Compatibilidad temporal con la interfaz antigua.
+    smtpEnabled: provider !== 'demo'
+  };
 }
 
 module.exports = { createMailer, bookingEmail, cancellationEmail, renewalEmail, resetEmail };

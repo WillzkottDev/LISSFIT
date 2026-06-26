@@ -331,8 +331,8 @@ const loginLimiter = rateLimit({
   message: { error: 'Demasiados intentos. Espera 15 minutos antes de volver a intentar.' }
 });
 
-app.get('/api/health', (_, res) => res.json({ ok: true, app: 'Liss Fit Studio SQL', storage: DATA_DIR, smtp: mailer.smtpEnabled }));
-app.get('/api/config', (_, res) => res.json({ smtp_enabled: mailer.smtpEnabled, demo_mode: process.env.NODE_ENV !== 'production' }));
+app.get('/api/health', (_, res) => res.json({ ok: true, app: 'Liss Fit Studio SQL', storage: DATA_DIR, email: { enabled: mailer.emailEnabled, provider: mailer.provider } }));
+app.get('/api/config', (_, res) => res.json({ email_enabled: mailer.emailEnabled, email_provider: mailer.provider, smtp_enabled: mailer.emailEnabled, demo_mode: process.env.NODE_ENV !== 'production' }));
 
 app.post('/api/auth/login', loginLimiter, async (req, res) => {
   const { email, password, remember } = req.body || {};
@@ -364,7 +364,7 @@ app.post('/api/auth/forgot-password', loginLimiter, async (req, res) => {
   db.prepare('INSERT INTO password_reset_tokens (user_id,token_hash,expires_at) VALUES (?,?,?)').run(user.id, tokenHash, expiresAt);
   await mailer.send(resetEmail({ user, token: rawToken, appUrl: process.env.APP_URL }));
   audit(user.id, 'request_password_reset', 'user', user.id);
-  if (process.env.NODE_ENV !== 'production' && !mailer.smtpEnabled) return res.json({ ...generic, demo_reset_token: rawToken });
+  if (process.env.NODE_ENV !== 'production' && !mailer.emailEnabled) return res.json({ ...generic, demo_reset_token: rawToken });
   res.json(generic);
 });
 
@@ -579,7 +579,7 @@ app.post('/api/admin/users/:id/renewal-email', requireAuth, requireMaster, async
   if (!user || user.role !== 'student') return res.status(404).json({ error: 'Alumno no encontrado.' });
   await mailer.send(renewalEmail(user));
   audit(req.user.id, 'send_renewal_email', 'user', user.id);
-  res.json({ message: mailer.smtpEnabled ? 'Correo de renovación enviado.' : 'Correo registrado en la Bandeja de salida demo.' });
+  res.json({ message: mailer.emailEnabled ? `Correo de renovación enviado vía ${mailer.provider === 'resend' ? 'Resend' : 'SMTP'}.` : 'Correo registrado en la Bandeja de salida demo.' });
 });
 
 app.post('/api/admin/email-tests', requireAuth, requireMaster, async (req, res) => {
@@ -613,7 +613,7 @@ app.post('/api/admin/email-tests', requireAuth, requireMaster, async (req, res) 
 
 app.get('/api/admin/outbox', requireAuth, requireMaster, (req, res) => {
   const emails = db.prepare('SELECT * FROM email_outbox ORDER BY id DESC LIMIT 100').all();
-  res.json({ emails, smtp_enabled: mailer.smtpEnabled });
+  res.json({ emails, email_enabled: mailer.emailEnabled, email_provider: mailer.provider, smtp_enabled: mailer.emailEnabled });
 });
 
 app.get('/api/admin/templates', requireAuth, requireMaster, (req, res) => {
@@ -759,5 +759,5 @@ app.use((error, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Liss Fit Studio SQL listo en http://localhost:${PORT}`);
   console.log(`Datos persistentes: ${DATA_DIR}`);
-  console.log(`Correo: ${mailer.smtpEnabled ? 'SMTP configurado' : 'modo demo - bandeja interna'}`);
+  console.log(`Correo: ${mailer.emailEnabled ? `envío real vía ${mailer.provider}` : 'modo demo - bandeja interna'}`);
 });
