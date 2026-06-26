@@ -1,0 +1,6 @@
+Actualización: botón de ver contraseña
+
+- Se aumentó el contraste del botón con ojo.
+- Ahora tiene borde dorado claro, fondo dorado sutil y sombra.
+- Al pasar el mouse o enfocarlo por teclado se ilumina con dorado claro.
+- No cambia la validación ni el funcionamiento de las contraseñas.

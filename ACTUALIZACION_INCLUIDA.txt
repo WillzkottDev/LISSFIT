@@ -1,0 +1,23 @@
+Liss Fit Studio SQL Demo — Actualización integrada
+
+Esta versión incluye:
+- Corrección de sesiones inválidas para evitar el error SQLite al abrir rutas protegidas.
+- Agenda semanal de lunes a domingo; sábado y domingo se pueden agregar desde Administración.
+- Edición de tipo de entrenamiento, cupo, créditos y estado habilitado de cada horario.
+- Controles de fecha y hora más visibles, calendario semanal directo y selectores nativos reforzados.
+- Cierre funcional con X en el modal de creación/edición de alumno.
+- Teléfono chileno flexible (+56, espacios y guiones), normalizado al guardar.
+- Confirmaciones internas con diseño Liss Fit, sin alertas nativas del navegador.
+- Correos de reserva y cancelación con el logo de Liss Fit Studio y panel para realizar pruebas.
+
+Para usar en Windows:
+  npm.cmd install
+  npm.cmd start
+
+Para usar en macOS:
+  npm install
+  npm start
+
+Actualización adicional:
+- Botones grandes y dorados para abrir todos los selectores de calendario y de hora.
+- Funcionan en agenda, bloqueo de horarios, creación/edición de alumnos y cualquier formulario que use fecha u hora.

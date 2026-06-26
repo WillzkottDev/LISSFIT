@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d0d0c" />
+  <title>Liss Fit Studio · Plataforma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Efecto visual de cursor: brillo dorado y estela sutil, solo en mouse de escritorio. -->
+  <canvas id="goldTrailCanvas" class="gold-trail-canvas" aria-hidden="true"></canvas>
+  <div id="goldCursorDot" class="gold-cursor-dot" aria-hidden="true"></div>
+  <div id="goldCursorRing" class="gold-cursor-ring" aria-hidden="true"></div>
+
+  <div id="toast" class="toast"></div>
+  <button id="menu-backdrop" type="button" aria-label="Cerrar menú"></button>
+  <div id="modal-root"></div>
+
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-copy">
+      <div class="brand-logo"><span class="brand-mark">L</span><span><b>LISS <i>FIT</i></b><small>STUDIO · PLATAFORMA</small></span></div>
+      <p class="eyebrow">Entrenamiento personalizado · Gestión real</p>
+      <h1>Tu progreso,<br/><em>en un solo lugar.</em></h1>
+      <p class="muted max-500">Reserva, revisa tus créditos, descarga tus documentos y mantén el ritmo. Una plataforma construida para el día a día de Liss Fit Studio.</p>
+      <div class="auth-stats">
+        <div><strong>3</strong><span>máx. por training</span></div>
+        <div><strong>1:1</strong><span>exclusive session</span></div>
+        <div><strong>100%</strong><span>gestionable</span></div>
+      </div>
+    </section>
+
+    <section class="auth-card card" id="login-card">
+      <p class="eyebrow">Acceso alumnos y Maestro</p>
+      <h2>Bienvenido a Liss Fit</h2>
+      <p class="muted">Ingresa con tu correo y contraseña para administrar tu experiencia.</p>
+      <form id="login-form" class="stack-gap">
+        <label>Correo electrónico<input name="email" type="email" autocomplete="email" required placeholder="tu@correo.com" /></label>
+        <label>Contraseña<span class="password-field"><input name="password" type="password" autocomplete="current-password" required placeholder="••••••••" /><button class="password-toggle" type="button" data-action="toggle-password" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-5.5 9.5-5.5S21.5 12 21.5 12 18.1 17.5 12 17.5 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.7"></circle></svg></button></span></label>
+        <div class="row between center">
+          <label class="check-label"><input name="remember" type="checkbox" /> Recordar sesión</label>
+          <button type="button" class="link-btn" id="open-forgot">¿Olvidaste tu contraseña?</button>
+        </div>
+        <button class="button primary full" type="submit">Ingresar</button>
+      </form>
+      <div class="demo-note">
+        <strong>Credenciales demo</strong>
+        <span>Alumno: <code>aaron@lissfit.cl</code> · <code>Aaron*123</code></span>
+        <span>Maestro: <code>liss@lissfit.cl</code> · <code>Liss*1234</code></span>
+      </div>
+    </section>
+  </main>
+
+  <main id="app-view" class="app hidden">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
+      <div class="brand-logo compact"><span class="brand-mark">L</span><span><b>LISS <i>FIT</i></b><small>STUDIO</small></span></div>
+      <div class="topbar-actions">
+        <span id="role-badge" class="role-badge"></span>
+        <span id="top-user" class="top-user"></span>
+        <button class="button ghost small" id="logout-btn">Cerrar sesión</button>
+      </div>
+    </header>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="side-name" id="side-name"></div>
+        <nav>
+          <button class="nav-item active" data-view="home">⌂ <span>Home</span></button>
+          <button class="nav-item" data-view="schedule">▦ <span>Reserva de clases</span></button>
+          <button class="nav-item" data-view="profile">◎ <span>Mi perfil</span></button>
+          <button class="nav-item" data-view="documents">▤ <span>Mis documentos</span></button>
+          <button class="nav-item" data-view="benefits">✦ <span>Mis beneficios</span></button>
+          <button class="nav-item master-only" data-view="admin">⚙ <span>Administración</span></button>
+        </nav>
+        <p class="side-foot">Liss Fit Studio<br/>lissfit.cl</p>
+      </aside>
+      <section id="main-content" class="content"></section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Antes de iniciar, apunta los registros DNS A de lissfit.cl y www.lissfit.cl a la IP del VPS.
+# Caddy solicitará y renovará automáticamente el certificado HTTPS.
+lissfit.cl, www.lissfit.cl {
+  encode zstd gzip
+  reverse_proxy lissfit:3000
+}
